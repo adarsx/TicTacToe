@@ -5,6 +5,7 @@ let reset=document.querySelector("#reset");
  let msg=document.querySelector("#msg");
 
 let turn=true;
+let moveCount = 0;
 
 let winpattern = [
     [0,1,2],
@@ -31,8 +32,12 @@ let winpattern = [
                 turn=true;
             }
             box.disabled=true;
+            moveCount++;
 
-            check();
+            const winnerFound = check();
+            if (!winnerFound && moveCount === 9) {
+                showDraw();
+            }
           });
     });
 
@@ -55,6 +60,12 @@ let winpattern = [
         winmsg.classList.remove("hide");
     }
 
+    const showDraw = () => {
+        disable();
+        msg.innerText = "It's a draw!";
+        winmsg.classList.remove("hide");
+    }
+
     const check = () => {
         for(let pattern of winpattern) {
                 let pos1=boxes[pattern[0]].innerText;
@@ -67,14 +78,17 @@ let winpattern = [
                     {
                         console.log("Winner : ",pos1);
                         show(pos1);
+                        return true;
                     }
                 }
 
         }
+        return false;
     };
 
     const resetGame = () => {
             turn=true;
+            moveCount = 0;
             enable();
             winmsg.classList.add("hide");
     };
